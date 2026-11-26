@@ -14,6 +14,7 @@
         body { font-family: 'Inter', sans-serif; background-color: #F4F7FA; color: #263449; }
         h1, h2, h3, .font-display { font-family: 'Poppins', sans-serif; }
     </style>
+    @stack('styles')
 </head>
 <body class="antialiased">
     <!-- Top Public Navigation -->
@@ -290,6 +291,10 @@
                 <div class="text-xs text-slate-500 mt-1">Southeast Asia &amp; Europe</div>
             </div>
         </div>
+
+        <div class="mt-8">
+            @include('partials.live-fleet-map')
+        </div>
     </section>
 
     <!-- Core Features -->
@@ -500,5 +505,6 @@
             });
         </script>
     @endif
+    @stack('scripts')
 </body>
 </html>

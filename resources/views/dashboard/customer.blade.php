@@ -41,6 +41,9 @@
     </div>
 </div>
 
+<!-- Live GPS Map for My Shipments -->
+@include('partials.live-fleet-map')
+
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <h2 class="text-sm font-bold text-[#101B2D] mb-4">My Shipments by Status</h2>

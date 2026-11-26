@@ -9,6 +9,27 @@ use Carbon\Carbon;
 class TelemetryService
 {
     /**
+     * Get live GPS telemetry list for multiple shipments (Fleet Control Tower Map).
+     */
+    public function getFleetTelemetry(iterable $shipments, bool $public = false): array
+    {
+        $fleet = [];
+        foreach ($shipments as $shipment) {
+            if (! $shipment->originLocation || ! $shipment->destinationLocation) {
+                continue;
+            }
+            $t = $this->getTelemetry($shipment);
+            $t['id'] = $shipment->id;
+            $t['detail_url'] = $public
+                ? route('landing', ['tracking_number' => $shipment->shipment_number]).'#tracking-result'
+                : route('shipments.show', $shipment);
+            $fleet[] = $t;
+        }
+
+        return $fleet;
+    }
+
+    /**
      * Get complete live GPS telemetry data for a shipment.
      */
     public function getTelemetry(Shipment $shipment): array

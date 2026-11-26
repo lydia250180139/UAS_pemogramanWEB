@@ -41,6 +41,13 @@ class LandingController extends Controller
             }
         }
 
+        $fleetShipments = Shipment::query()
+            ->with(['originLocation', 'destinationLocation', 'carrier', 'trackingEvents', 'exceptions'])
+            ->latest('updated_at')
+            ->take(8)
+            ->get();
+        $fleetTelemetry = $telemetryService->getFleetTelemetry($fleetShipments, true);
+
         return view('landing', [
             'stats' => $stats,
             'carrierCount' => $carrierCount,
@@ -48,6 +55,7 @@ class LandingController extends Controller
             'trackingQuery' => $trackingQuery,
             'trackedShipment' => $trackedShipment,
             'telemetry' => $telemetry,
+            'fleetTelemetry' => $fleetTelemetry,
             'trackingNotFound' => $trackingNotFound,
         ]);
     }

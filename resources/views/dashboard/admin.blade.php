@@ -85,6 +85,9 @@
     </a>
 </div>
 
+<!-- Live GPS Fleet Map Control Tower -->
+@include('partials.live-fleet-map')
+
 <!-- 5 Chart.js Visualizations -->
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">

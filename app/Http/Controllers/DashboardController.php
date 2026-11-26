@@ -11,18 +11,19 @@ use App\Models\ShipmentException;
 use App\Models\User;
 use App\Services\CurrencyService;
 use App\Services\KpiService;
+use App\Services\TelemetryService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request, KpiService $kpiService, CurrencyService $currencyService): View
+    public function index(Request $request, KpiService $kpiService, CurrencyService $currencyService, TelemetryService $telemetryService): View
     {
         $user = $request->user();
         $dashboard = $kpiService->getDashboardData($user);
 
         $shipmentsQuery = Shipment::query()
-            ->with(['customer', 'carrier', 'originLocation', 'destinationLocation'])
+            ->with(['customer', 'carrier', 'originLocation', 'destinationLocation', 'trackingEvents', 'exceptions'])
             ->latest('updated_at');
 
         if ($user->isCustomer()) {
@@ -34,6 +35,7 @@ class DashboardController extends Controller
         }
 
         $recentShipments = $shipmentsQuery->take(6)->get();
+        $fleetTelemetry = $telemetryService->getFleetTelemetry($recentShipments);
 
         $activeCustomsHolds = ShipmentException::query()
             ->with(['shipment.originLocation', 'shipment.destinationLocation'])
@@ -56,6 +58,7 @@ class DashboardController extends Controller
             return view('dashboard.admin', [
                 'dashboard' => $dashboard,
                 'recentShipments' => $recentShipments,
+                'fleetTelemetry' => $fleetTelemetry,
                 'activeCustomsHolds' => $activeCustomsHolds,
                 'notifications' => $notifications,
                 'currencyService' => $currencyService,
@@ -70,6 +73,7 @@ class DashboardController extends Controller
             return view('dashboard.operator', [
                 'dashboard' => $dashboard,
                 'recentShipments' => $recentShipments,
+                'fleetTelemetry' => $fleetTelemetry,
                 'activeCustomsHolds' => $activeCustomsHolds,
                 'notifications' => $notifications,
                 'currencyService' => $currencyService,
@@ -84,6 +88,7 @@ class DashboardController extends Controller
         return view('dashboard.customer', [
             'dashboard' => $dashboard,
             'recentShipments' => $recentShipments,
+            'fleetTelemetry' => $fleetTelemetry,
             'activeCustomsHolds' => $activeCustomsHolds,
             'notifications' => $notifications,
             'currencyService' => $currencyService,
