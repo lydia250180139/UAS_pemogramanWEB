@@ -85,28 +85,6 @@
             <span class="font-semibold">{{ $shipment->cargo_type }}</span> · {{ number_format($shipment->weight, 2) }} kg · {{ number_format($shipment->volume, 2) }} m&sup3;
             <p class="text-slate-500 mt-1">{{ $shipment->cargo_description }}</p>
         </div>
-
-        <!-- Optional Live Exchange Rate Preview -->
-        <form action="{{ route('shipments.show', $shipment) }}" method="GET" class="pt-2 border-t border-slate-100 flex items-center gap-2 text-xs">
-            <span class="text-slate-500">Quote shipping in:</span>
-            <select name="convert_to" class="px-2 py-1 rounded border border-slate-300 bg-white">
-                @foreach($currencies as $code => $meta)
-                    <option value="{{ $code }}" @selected(($convertTo ?? $shipment->shipping_currency) === $code)>{{ $code }}</option>
-                @endforeach
-            </select>
-            <button type="submit" class="px-2.5 py-1 rounded bg-[#101B2D] text-white font-semibold">Check Rate</button>
-        </form>
-
-        @if($convertedShipping)
-            <div class="p-2.5 rounded-lg text-xs {{ $convertedShipping['converted'] ? 'bg-teal-50 border border-[#13B8A6]/30 text-[#101B2D]' : 'bg-amber-50 border border-amber-200 text-amber-800' }}">
-                @if($convertedShipping['converted'])
-                    <div>Converted: <strong>{{ $convertedShipping['converted_formatted'] }}</strong></div>
-                    <div class="text-[11px] text-slate-600">Rate: 1 {{ $convertedShipping['original_currency'] }} = {{ $convertedShipping['rate'] }} {{ $convertedShipping['target_currency'] }} ({{ $convertedShipping['updated_at'] }})</div>
-                @else
-                    <div>Live rate unavailable ({{ $convertedShipping['error'] }}). Original amount: <strong>{{ $convertedShipping['original_formatted'] }}</strong></div>
-                @endif
-            </div>
-        @endif
     </div>
 
     <!-- ETA & Group A 12-Hour Delay Rule -->

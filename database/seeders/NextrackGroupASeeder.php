@@ -833,6 +833,99 @@ class NextrackGroupASeeder extends Seeder
             ['DELIVERED', $now->copy()->subDays(34), 'Amsterdam Westpoort Logistics Center, Netherlands', 52.3676, 4.9041, 'Delivered exactly on schedule.', false, $operator2->id],
         ]);
 
+        // 5.13 Demo Customer (customer@nextrack.test) Shipments for UAS Live Portal Demo
+        $demoCustomer = User::where('email', 'customer@nextrack.test')->first() ?? $customer1;
+
+        $s13 = Shipment::create([
+            'shipment_number' => 'NXT-202611-0013',
+            'customer_id' => $demoCustomer->id,
+            'operator_id' => $operator1->id,
+            'carrier_id' => $maersk->id,
+            'origin_location_id' => $jakarta->id,
+            'destination_location_id' => $rotterdam->id,
+            'cargo_type' => 'Medical & Lab Instruments',
+            'cargo_description' => 'Precision diagnostic equipment bound for Rotterdam distribution center.',
+            'weight' => 1850.00,
+            'volume' => 11.20,
+            'cargo_value' => 38000000,
+            'cargo_currency' => 'IDR',
+            'shipping_cost' => 310.00,
+            'shipping_currency' => 'EUR',
+            'expected_departure' => $now->copy()->subDays(9),
+            'expected_arrival' => $now->copy()->addHours(14),
+            'estimated_arrival' => $now->copy()->addHours(29),
+            'actual_departure' => $now->copy()->subDays(9),
+            'current_status' => Shipment::STATUS_IN_TRANSIT,
+            'is_delayed' => true,
+            'delay_hours' => 15.00,
+            'delay_severity' => 'MEDIUM',
+            'delay_reason' => 'Customs clearance hold at Rotterdam Europort inspection bay (+15h delay, >= 12h Group A threshold).',
+        ]);
+
+        $this->addItems($s13, [
+            ['Diagnostic Centrifuge Unit', 'DCU-ID-202', '8421.19', 12, 110.00, 38000000, 'IDR'],
+        ]);
+
+        $this->addEvents($s13, [
+            ['CREATED', $now->copy()->subDays(11), 'Jakarta, Indonesia', -6.1025, 106.8806, 'Shipment order registered.', false, $operator1->id],
+            ['BOOKED', $now->copy()->subDays(10), 'Tanjung Priok International Port, Jakarta', -6.1025, 106.8806, 'Container booked on Maersk AE Service.', false, $operator1->id],
+            ['PICKED_UP', $now->copy()->subDays(9)->subHours(3), 'Jakarta Export Hub, Indonesia', -6.1025, 106.8806, 'Picked up and sealed.', false, $operator1->id],
+            ['IN_TRANSIT', $now->copy()->subDays(5), 'Suez Canal Transit Hub, Egypt', 31.2653, 32.3019, 'Transited Suez Canal northbound.', false, $operator2->id],
+            ['CUSTOMS_HOLD', $now->copy()->subHours(10), 'Port of Rotterdam Customs Gate, Netherlands', 51.9244, 4.4777, 'Held for customs invoice verification (CUSTOMS_HOLD).', true, $operator2->id],
+        ]);
+
+        ShipmentException::create([
+            'shipment_id' => $s13->id,
+            'exception_type' => ShipmentException::TYPE_CUSTOMS_HOLD,
+            'severity' => 'MEDIUM',
+            'status' => ShipmentException::STATUS_INVESTIGATING,
+            'location_name' => 'Port of Rotterdam Customs Gate, Netherlands',
+            'latitude' => 51.9244,
+            'longitude' => 4.4777,
+            'detected_at' => $now->copy()->subHours(10),
+            'reason' => 'Dutch Customs verifying medical calibration certificate.',
+            'reported_by' => $operator2->id,
+        ]);
+
+        $s14 = Shipment::create([
+            'shipment_number' => 'NXT-202611-0014',
+            'customer_id' => $demoCustomer->id,
+            'operator_id' => $operator2->id,
+            'carrier_id' => $dhl->id,
+            'origin_location_id' => $singapore->id,
+            'destination_location_id' => $amsterdam->id,
+            'cargo_type' => 'Industrial Sensors',
+            'cargo_description' => 'Automated warehouse telemetry sensors delivered on schedule.',
+            'weight' => 640.00,
+            'volume' => 4.10,
+            'cargo_value' => 9200.00,
+            'cargo_currency' => 'SGD',
+            'shipping_cost' => 290.00,
+            'shipping_currency' => 'EUR',
+            'expected_departure' => $now->copy()->subDays(20),
+            'expected_arrival' => $now->copy()->subDays(4),
+            'estimated_arrival' => $now->copy()->subDays(4)->subHours(3),
+            'actual_departure' => $now->copy()->subDays(20),
+            'actual_arrival' => $now->copy()->subDays(4)->subHours(3),
+            'current_status' => Shipment::STATUS_DELIVERED,
+            'is_delayed' => false,
+            'delay_hours' => 0,
+        ]);
+
+        $this->addEvents($s14, [
+            ['CREATED', $now->copy()->subDays(22), 'Singapore, Singapore', 1.2644, 103.8220, 'Shipment order created.', false, $operator1->id],
+            ['IN_TRANSIT', $now->copy()->subDays(19), 'PSA Tuas Mega Port, Singapore', 1.2644, 103.8220, 'Departed Singapore.', false, $operator1->id],
+            ['DELIVERED', $now->copy()->subDays(4)->subHours(3), 'Amsterdam Westpoort Logistics Center, Netherlands', 52.3676, 4.9041, 'Delivered 3 hours ahead of expected arrival.', false, $operator2->id],
+        ]);
+
+        Notification::create([
+            'user_id' => $demoCustomer->id,
+            'shipment_id' => $s13->id,
+            'type' => 'CUSTOMS_HOLD',
+            'title' => 'Customs Hold Active: NXT-202611-0013',
+            'message' => 'Your Jakarta -> Rotterdam shipment is under CUSTOMS_HOLD at Rotterdam (+15h delay).',
+        ]);
+
         // 6. Notifications
         Notification::create([
             'user_id' => $customer1->id,
