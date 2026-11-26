@@ -30,8 +30,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/shipments/{shipment}/status', [ShipmentController::class, 'transitionStatus'])->middleware('role:admin,operator');
     Route::delete('/shipments/{shipment}', [ShipmentController::class, 'destroy'])->middleware('role:admin');
 
-    // Tracking Events
+    // Tracking Events & Live GPS Telemetry
     Route::get('/shipments/{shipment}/tracking', [ShipmentController::class, 'tracking']);
+    Route::get('/shipments/{shipment}/telemetry', [ShipmentController::class, 'telemetry']);
     Route::post('/shipments/{shipment}/tracking', [ShipmentController::class, 'storeTracking'])->middleware('role:admin,operator');
 
     // Exceptions (including CUSTOMS_HOLD)

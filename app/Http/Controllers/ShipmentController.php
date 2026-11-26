@@ -123,7 +123,7 @@ class ShipmentController extends Controller
             ->with('success', "Shipment {$shipment->shipment_number} created successfully.");
     }
 
-    public function show(Request $request, Shipment $shipment, WeatherService $weatherService): View
+    public function show(Request $request, Shipment $shipment, WeatherService $weatherService, \App\Services\TelemetryService $telemetryService): View
     {
         Gate::authorize('view', $shipment);
 
@@ -144,6 +144,8 @@ class ShipmentController extends Controller
             ? $weatherService->getConditions((float) $dest->latitude, (float) $dest->longitude, "{$dest->city}, {$dest->country}")
             : null;
 
+        $telemetry = $telemetryService->getTelemetry($shipment);
+
         $convertTo = $request->query('convert_to');
         $convertedShipping = null;
         if ($convertTo && $this->currencyService->isSupported($convertTo)) {
@@ -161,6 +163,7 @@ class ShipmentController extends Controller
             'currencyService' => $this->currencyService,
             'thresholdHours' => $this->etaService->getDelayThresholdHours(),
             'weather' => $weather,
+            'telemetry' => $telemetry,
             'convertedShipping' => $convertedShipping,
             'convertTo' => $convertTo,
             'nextStatuses' => $nextStatuses,

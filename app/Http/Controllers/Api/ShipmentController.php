@@ -196,6 +196,19 @@ class ShipmentController extends Controller
         ], 201);
     }
 
+    public function telemetry(Shipment $shipment, \App\Services\TelemetryService $telemetryService): JsonResponse
+    {
+        Gate::authorize('view', $shipment);
+
+        $shipment->load(['originLocation', 'destinationLocation', 'carrier', 'trackingEvents', 'exceptions']);
+        $telemetry = $telemetryService->getTelemetry($shipment);
+
+        return response()->json([
+            'success' => true,
+            'data' => $telemetry,
+        ]);
+    }
+
     private function serializeShipment(Shipment $shipment, bool $withDetails = false): array
     {
         $payload = [

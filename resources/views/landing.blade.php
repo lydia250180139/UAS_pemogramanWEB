@@ -167,6 +167,61 @@
 
                     <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
                         <div class="lg:col-span-7 space-y-4">
+                            <!-- Live GPS Telemetry Card -->
+                            @if($telemetry)
+                            <div class="bg-[#101B2D] text-white rounded-xl p-4 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="relative flex h-3 w-3">
+                                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#13B8A6] opacity-75"></span>
+                                            <span class="relative inline-flex rounded-full h-3 w-3 {{ $telemetry['has_customs_hold'] ? 'bg-[#DC6262]' : 'bg-[#13B8A6]' }}"></span>
+                                        </span>
+                                        <span class="text-xs font-bold uppercase tracking-wider text-[#13B8A6]">
+                                            {{ $telemetry['signal_status'] }}
+                                        </span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-300 font-mono">
+                                        {{ $telemetry['navigation']['speed_knots'] }} kts · Heading {{ $telemetry['navigation']['heading_compass'] }}
+                                    </div>
+                                </div>
+
+                                <!-- Progress Bar -->
+                                <div>
+                                    <div class="flex items-center justify-between text-xs mb-1">
+                                        <span class="font-medium text-slate-300">
+                                            Voyage Progress: <strong class="text-white">{{ $telemetry['progress_percent'] }}%</strong>
+                                        </span>
+                                        <span class="text-[11px] text-[#13B8A6] font-mono">
+                                            {{ number_format($telemetry['navigation']['traveled_km']) }} / {{ number_format($telemetry['navigation']['total_distance_km']) }} km
+                                        </span>
+                                    </div>
+                                    <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                                        <div class="h-2 rounded-full {{ $telemetry['has_customs_hold'] ? 'bg-[#DC6262]' : 'bg-[#13B8A6]' }}" style="width: {{ $telemetry['progress_percent'] }}%"></div>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800 text-[11px]">
+                                    <div>
+                                        <span class="text-slate-400">Live Position:</span>
+                                        <div class="font-mono text-[#13B8A6] font-semibold">{{ $telemetry['current_position']['latitude'] }}°, {{ $telemetry['current_position']['longitude'] }}°</div>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-400">Sector / Waters:</span>
+                                        <div class="text-slate-200 truncate font-medium">{{ $telemetry['current_position']['location_name'] }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between pt-1">
+                                    <button type="button" id="btn-public-center-cargo" class="px-2.5 py-1 rounded bg-[#13B8A6] hover:bg-teal-400 text-[#101B2D] font-bold text-[11px] transition">
+                                        🎯 Center on Vessel
+                                    </button>
+                                    <button type="button" id="btn-public-fit-route" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] transition">
+                                        Fit Entire Route
+                                    </button>
+                                </div>
+                            </div>
+                            @endif
+
                             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
                                 <div class="p-3 rounded-xl bg-[#F4F7FA] border border-slate-200">
                                     <div class="text-xs text-slate-500">Expected Arrival (UTC)</div>
@@ -182,7 +237,7 @@
                                 </div>
                             </div>
 
-                            <div id="public-tracking-map" class="h-72 rounded-xl border border-slate-200 z-10"></div>
+                            <div id="public-tracking-map" class="h-80 rounded-xl border border-slate-200 z-10"></div>
 
                             <p class="text-xs text-slate-500">
                                 Note: Customer personal details and commercial cargo values are omitted from public tracking for privacy protection.
@@ -310,36 +365,138 @@
                     'is_exception' => (bool) $e->is_exception,
                 ])->values();
         @endphp
+        <style>
+            .radar-beacon {
+                position: relative;
+                width: 36px;
+                height: 36px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .radar-ring {
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                border-radius: 50%;
+                background-color: rgba(19, 184, 166, 0.45);
+                animation: radar-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+            }
+            .radar-ring-delayed {
+                background-color: rgba(220, 98, 98, 0.45) !important;
+            }
+            .radar-core {
+                position: relative;
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                background: #101B2D;
+                border: 2px solid #13B8A6;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 0 10px rgba(19, 184, 166, 0.8);
+                color: #13B8A6;
+            }
+            .radar-core-delayed {
+                border-color: #DC6262 !important;
+                box-shadow: 0 0 10px rgba(220, 98, 98, 0.8) !important;
+                color: #DC6262 !important;
+            }
+            @keyframes radar-ping {
+                0% { transform: scale(0.5); opacity: 1; }
+                100% { transform: scale(2.6); opacity: 0; }
+            }
+        </style>
         <script>
             document.addEventListener('DOMContentLoaded', () => {
                 const origin = [{{ (float) $trackedShipment->originLocation->latitude }}, {{ (float) $trackedShipment->originLocation->longitude }}];
                 const dest = [{{ (float) $trackedShipment->destinationLocation->latitude }}, {{ (float) $trackedShipment->destinationLocation->longitude }}];
                 const events = @json($mapPoints);
+                const telemetry = @json($telemetry);
+                const routeArc = (telemetry && telemetry.route_arc) ? telemetry.route_arc : [];
 
                 const map = L.map('public-tracking-map').setView(origin, 3);
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                     maxZoom: 18,
-                    attribution: '&copy; OpenStreetMap contributors'
+                    attribution: '&copy; OpenStreetMap contributors | Nextrack Satellite GPS'
                 }).addTo(map);
 
-                const routeCoords = [origin];
-                L.marker(origin).addTo(map).bindPopup('<strong>Origin:</strong> {{ e($trackedShipment->originLocation->city) }}');
+                // Origin & Destination Markers
+                L.marker(origin).addTo(map).bindPopup('<strong>Origin:</strong> {{ e($trackedShipment->originLocation->name) }}<br>{{ e($trackedShipment->originLocation->city) }}, {{ e($trackedShipment->originLocation->country) }}');
+                L.marker(dest).addTo(map).bindPopup('<strong>Destination:</strong> {{ e($trackedShipment->destinationLocation->name) }}<br>{{ e($trackedShipment->destinationLocation->city) }}, {{ e($trackedShipment->destinationLocation->country) }}');
 
+                // Checkpoint markers
                 events.forEach(pt => {
-                    routeCoords.push([pt.lat, pt.lng]);
                     L.circleMarker([pt.lat, pt.lng], {
-                        radius: 7,
+                        radius: pt.is_exception ? 8 : 6,
                         color: pt.is_exception ? '#DC6262' : '#13B8A6',
                         fillColor: pt.is_exception ? '#DC6262' : '#13B8A6',
-                        fillOpacity: 0.9
+                        fillOpacity: 0.95,
+                        weight: 2
                     }).addTo(map).bindPopup(`<strong>${pt.label}</strong><br>${pt.location}<br><small>${pt.time}</small>`);
                 });
 
-                routeCoords.push(dest);
-                L.marker(dest).addTo(map).bindPopup('<strong>Destination:</strong> {{ e($trackedShipment->destinationLocation->city) }}');
+                // Arc Route
+                const arcPoints = routeArc.length > 0 ? routeArc : [origin, dest];
+                const fullPolyline = L.polyline(arcPoints, { color: '#64748B', weight: 3, dashArray: '6, 6', opacity: 0.7 }).addTo(map);
 
-                const line = L.polyline(routeCoords, { color: '#13B8A6', weight: 3, dashArray: '6, 6' }).addTo(map);
-                map.fitBounds(line.getBounds(), { padding: [30, 30] });
+                if (telemetry) {
+                    const isAir = telemetry.transport_mode === 'AIR';
+                    const isHold = telemetry.has_customs_hold;
+                    const vesselSvg = isAir
+                        ? `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>`
+                        : `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M20 21c-1.39 0-2.78-.47-4-1.32-2.44 1.71-5.56 1.71-8 0C6.78 20.53 5.39 21 4 21H2v2h2c1.38 0 2.74-.35 4-.99 2.52 1.29 5.48 1.29 8 0 1.26.65 2.62.99 4 .99h2v-2h-2zM3.95 19H4c1.6 0 3.02-.88 4-2 .98 1.12 2.4 2 4 2s3.02-.88 4-2c.98 1.12 2.4 2 4 2h.05l1.89-6.68c.08-.26.06-.54-.06-.78s-.34-.42-.6-.46L20 13V6c0-1.1-.9-2-2-2h-3V1h-2v3h-2V1H9v3H6c-1.1 0-2 .9-2 2v7l-1.28.18c-.26.04-.48.22-.6.46s-.14.52-.06.78L3.95 19z"/></svg>`;
+
+                    const liveGpsIcon = L.divIcon({
+                        className: 'public-gps-marker',
+                        html: `
+                            <div class="radar-beacon">
+                                <div class="radar-ring ${isHold ? 'radar-ring-delayed' : ''}"></div>
+                                <div class="radar-core ${isHold ? 'radar-core-delayed' : ''}">${vesselSvg}</div>
+                            </div>
+                        `,
+                        iconSize: [36, 36],
+                        iconAnchor: [18, 18]
+                    });
+
+                    const livePos = [telemetry.current_position.latitude, telemetry.current_position.longitude];
+                    const liveMarker = L.marker(livePos, { icon: liveGpsIcon, zIndexOffset: 1000 }).addTo(map);
+
+                    liveMarker.bindPopup(`
+                        <div style="font-size:12px;">
+                            <strong style="color:${isHold ? '#DC6262' : '#13B8A6'};">${telemetry.signal_status}</strong><br>
+                            <span>${telemetry.current_position.location_name}</span><br>
+                            <small class="font-mono text-slate-500">${livePos[0].toFixed(4)}°, ${livePos[1].toFixed(4)}°</small><br>
+                            <div style="margin-top:4px;font-weight:600;">Speed: ${telemetry.navigation.speed_knots} kts · Course: ${telemetry.navigation.heading_compass}</div>
+                            <div style="margin-top:2px;">Progress: <strong>${telemetry.progress_percent}%</strong></div>
+                        </div>
+                    `).openPopup();
+
+                    // Traveled colored line
+                    const progressIdx = Math.floor((telemetry.progress_percent / 100) * (arcPoints.length - 1));
+                    const traveled = arcPoints.slice(0, progressIdx + 1);
+                    if (traveled.length > 1) {
+                        L.polyline(traveled, { color: isHold ? '#DC6262' : '#13B8A6', weight: 4, opacity: 0.95 }).addTo(map);
+                    }
+
+                    const btnCenter = document.getElementById('btn-public-center-cargo');
+                    if (btnCenter) {
+                        btnCenter.addEventListener('click', () => {
+                            map.flyTo(liveMarker.getLatLng(), 5, { duration: 1.2 });
+                            liveMarker.openPopup();
+                        });
+                    }
+
+                    const btnFit = document.getElementById('btn-public-fit-route');
+                    if (btnFit) {
+                        btnFit.addEventListener('click', () => {
+                            map.fitBounds(fullPolyline.getBounds(), { padding: [35, 35] });
+                        });
+                    }
+                }
+
+                map.fitBounds(fullPolyline.getBounds(), { padding: [35, 35] });
             });
         </script>
     @endif

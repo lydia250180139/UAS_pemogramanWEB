@@ -6,11 +6,12 @@ use App\Models\Carrier;
 use App\Models\Location;
 use App\Models\Shipment;
 use App\Services\KpiService;
+use App\Services\TelemetryService;
 use Illuminate\Http\Request;
 
 class LandingController extends Controller
 {
-    public function index(Request $request, KpiService $kpiService)
+    public function index(Request $request, KpiService $kpiService, TelemetryService $telemetryService)
     {
         $stats = $kpiService->getDashboardData();
         $carrierCount = Carrier::where('status', 'ACTIVE')->count();
@@ -18,6 +19,7 @@ class LandingController extends Controller
 
         $trackingQuery = trim((string) $request->query('tracking_number', ''));
         $trackedShipment = null;
+        $telemetry = null;
         $trackingNotFound = false;
 
         if ($trackingQuery !== '') {
@@ -34,6 +36,8 @@ class LandingController extends Controller
 
             if (! $trackedShipment) {
                 $trackingNotFound = true;
+            } else {
+                $telemetry = $telemetryService->getTelemetry($trackedShipment);
             }
         }
 
@@ -43,6 +47,7 @@ class LandingController extends Controller
             'locationCount' => $locationCount,
             'trackingQuery' => $trackingQuery,
             'trackedShipment' => $trackedShipment,
+            'telemetry' => $telemetry,
             'trackingNotFound' => $trackingNotFound,
         ]);
     }
