@@ -1,0 +1,333 @@
+{
+  "info": {
+    "name": "NEXTRACK Group A — Logistics & Shipment Tracking API",
+    "_postman_id": "a7b6e1c2-4d19-4a8e-9b1f-nextrack2026",
+    "description": "REST API collection for NEXTRACK (Group A: Southeast Asia -> Europe, 12h delay threshold, CUSTOMS_HOLD, On-Time Delivery Rate).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api" },
+    { "key": "token", "value": "" },
+    { "key": "shipment_id", "value": "1" },
+    { "key": "exception_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Shipper\",\n  \"email\": \"shipper@example.com\",\n  \"company_name\": \"SEA Export Co\",\n  \"country\": \"Indonesia\",\n  \"password\": \"Password123!\",\n  \"password_confirmation\": \"Password123!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/register"
+          }
+        },
+        {
+          "name": "Login (Issue Sanctum Token)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"operator@nextrack.io\",\n  \"password\": \"OperatorNextrack#2026\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/login"
+          }
+        },
+        {
+          "name": "Get Authenticated User",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/user"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shipments & Lifecycle",
+      "item": [
+        {
+          "name": "List Shipments (Filtered & Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/shipments?per_page=10"
+          }
+        },
+        {
+          "name": "Create Shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": 4,\n  \"carrier_id\": 1,\n  \"origin_location_id\": 1,\n  \"destination_location_id\": 2,\n  \"cargo_type\": \"Industrial Electronics\",\n  \"cargo_description\": \"PLC Control Modules\",\n  \"weight\": 1500,\n  \"volume\": 12.5,\n  \"cargo_value\": 25000000,\n  \"cargo_currency\": \"IDR\",\n  \"shipping_cost\": 250,\n  \"shipping_currency\": \"EUR\",\n  \"expected_departure\": \"2026-11-27T08:00:00Z\",\n  \"expected_arrival\": \"2026-12-15T12:00:00Z\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/shipments"
+          }
+        },
+        {
+          "name": "Get Shipment Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/shipments/{{shipment_id}}"
+          }
+        },
+        {
+          "name": "Update Shipment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Updated manifest priority\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/shipments/{{shipment_id}}"
+          }
+        },
+        {
+          "name": "Transition Shipment Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"BOOKED\",\n  \"location_name\": \"Tanjung Priok International Port, Jakarta\",\n  \"description\": \"Carrier vessel slot confirmed.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/shipments/{{shipment_id}}/status"
+          }
+        },
+        {
+          "name": "Delete Shipment (Admin Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/shipments/{{shipment_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tracking & Exceptions",
+      "item": [
+        {
+          "name": "Get Shipment Tracking Events",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/shipments/{{shipment_id}}/tracking"
+          }
+        },
+        {
+          "name": "Add Tracking Checkpoint",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_type\": \"IN_TRANSIT\",\n  \"event_time\": \"2026-11-28T10:00:00Z\",\n  \"location_name\": \"Suez Canal Transit Hub, Egypt\",\n  \"latitude\": 31.2653,\n  \"longitude\": 32.3019,\n  \"description\": \"Cleared northbound Suez convoy.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/shipments/{{shipment_id}}/tracking"
+          }
+        },
+        {
+          "name": "List Shipment Exceptions",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/shipments/{{shipment_id}}/exceptions"
+          }
+        },
+        {
+          "name": "Report CUSTOMS_HOLD Exception",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"exception_type\": \"CUSTOMS_HOLD\",\n  \"severity\": \"MEDIUM\",\n  \"location_name\": \"Port of Rotterdam Customs Gate, Netherlands\",\n  \"latitude\": 51.9244,\n  \"longitude\": 4.4777,\n  \"reason\": \"Commercial invoice & HS code verification requested.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/shipments/{{shipment_id}}/exceptions"
+          }
+        },
+        {
+          "name": "Update / Resolve Exception",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLVED\",\n  \"resolution_notes\": \"Customs documents cleared.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/exceptions/{{exception_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Master Data & External Integrations",
+      "item": [
+        {
+          "name": "List Carriers",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/carriers"
+          }
+        },
+        {
+          "name": "Create Carrier (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hapag-Lloyd Express\",\n  \"code\": \"HAPAG\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/carriers"
+          }
+        },
+        {
+          "name": "List Locations",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/locations"
+          }
+        },
+        {
+          "name": "Create Location (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Zurich Cargo Hub\",\n  \"city\": \"Zurich\",\n  \"country\": \"Switzerland\",\n  \"country_code\": \"CH\",\n  \"region\": \"EUROPE\",\n  \"latitude\": 47.4582,\n  \"longitude\": 8.5555,\n  \"location_type\": \"AIRPORT\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/locations"
+          }
+        },
+        {
+          "name": "Dashboard KPIs & Charts JSON",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/dashboard/kpis"
+          }
+        },
+        {
+          "name": "External Geocoding Lookup",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/external/geocode?query=Port+of+Rotterdam"
+          }
+        },
+        {
+          "name": "External Weather Lookup",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/external/weather?latitude=51.9244&longitude=4.4777&city=Rotterdam"
+          }
+        },
+        {
+          "name": "External Exchange Rate Conversion",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/external/exchange-rate?amount=250&from=EUR&to=USD"
+          }
+        }
+      ]
+    }
+  ]
+}
