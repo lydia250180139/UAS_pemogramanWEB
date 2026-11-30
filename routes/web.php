@@ -12,6 +12,7 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ShipmentController;
+use App\Http\Controllers\ShipmentCostController;
 use Illuminate\Support\Facades\Route;
 
 // Public Landing Page & Sanitized Public Shipment Lookup
@@ -66,6 +67,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/shipments/{shipment}/exceptions', [ShipmentController::class, 'storeException'])
         ->middleware('role:admin,operator')
         ->name('shipments.exceptions.store');
+
+    // Shipment Costs & Multi-Currency Financial Overview
+    Route::get('/shipment-costs', [ShipmentCostController::class, 'index'])->name('shipment-costs.index');
+    Route::patch('/shipment-costs/{shipment}', [ShipmentCostController::class, 'update'])
+        ->middleware('role:admin,operator')
+        ->name('shipment-costs.update');
 
     // Exception & Customs Hold Console (Admin & Operator)
     Route::middleware('role:admin,operator')->group(function () {

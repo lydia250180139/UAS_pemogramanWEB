@@ -76,6 +76,10 @@
                 <span>Shipments</span>
             </a>
 
+            <a href="{{ route('shipment-costs.index') }}" class="flex items-center justify-between px-3 py-2.5 rounded-lg {{ request()->routeIs('shipment-costs.*') ? 'bg-[#13B8A6]/15 text-[#13B8A6] font-semibold' : 'hover:bg-slate-800/80 text-slate-300' }}">
+                <span>Shipment Costs</span>
+            </a>
+
             @if($currentUser && $currentUser->hasRole('admin', 'operator'))
                 <a href="{{ route('exceptions.index') }}" class="flex items-center justify-between px-3 py-2.5 rounded-lg {{ request()->routeIs('exceptions.*') ? 'bg-[#13B8A6]/15 text-[#13B8A6] font-semibold' : 'hover:bg-slate-800/80 text-slate-300' }}">
                     <span>Customs &amp; Exceptions</span>
@@ -126,13 +130,13 @@
     <div class="flex-1 flex flex-col min-w-0">
         <!-- Top Navbar -->
         <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4 sticky top-0 z-30">
-            <div class="flex items-center gap-3">
-                <button type="button" onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg border border-slate-200 text-[#263449] hover:bg-slate-50" aria-label="Open menu">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="toggleSidebar()" class="lg:hidden shrink-0 p-2 rounded-lg border border-slate-200 text-[#263449] hover:bg-slate-50" aria-label="Open menu">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
-                <div>
-                    <h1 class="text-base sm:text-lg font-display font-bold text-[#101B2D]">@yield('page-title', 'NEXTRACK Control Tower')</h1>
-                    <p class="text-xs text-slate-500 hidden sm:block">@yield('page-subtitle', 'Southeast Asia → Europe · 12h Delay Threshold · Primary Exception: CUSTOMS_HOLD')</p>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-display font-bold text-[#101B2D] break-words">@yield('page-title', 'NEXTRACK Control Tower')</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block break-words">@yield('page-subtitle', 'Southeast Asia → Europe · 12h Delay Threshold · Primary Exception: CUSTOMS_HOLD')</p>
                 </div>
             </div>
 
@@ -158,7 +162,7 @@
             </div>
         </header>
 
-        <main class="flex-1 p-4 sm:p-6 space-y-6 fade-in-up">
+        <main class="flex-1 min-w-0 w-full p-4 sm:p-6 space-y-6 fade-in-up overflow-x-hidden">
             @if(session('success'))
                 <div class="p-4 rounded-xl bg-green-50 border border-green-200 text-green-800 text-sm font-medium flex items-center justify-between">
                     <span>{{ session('success') }}</span>

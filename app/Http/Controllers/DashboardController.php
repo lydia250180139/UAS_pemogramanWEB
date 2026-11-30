@@ -13,6 +13,7 @@ use App\Services\CurrencyService;
 use App\Services\KpiService;
 use App\Services\TelemetryService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -54,6 +55,22 @@ class DashboardController extends Controller
             ->take(6)
             ->get();
 
+        $costBaseQuery = Shipment::query()
+            ->when($user->isCustomer(), fn ($q) => $q->where('customer_id', $user->id));
+
+        $costSummary = [
+            'cargo_by_currency' => (clone $costBaseQuery)
+                ->select('cargo_currency as currency', DB::raw('SUM(cargo_value) as total_amount'), DB::raw('COUNT(*) as shipment_count'))
+                ->groupBy('cargo_currency')
+                ->orderBy('cargo_currency')
+                ->get(),
+            'shipping_by_currency' => (clone $costBaseQuery)
+                ->select('shipping_currency as currency', DB::raw('SUM(shipping_cost) as total_amount'), DB::raw('COUNT(*) as shipment_count'))
+                ->groupBy('shipping_currency')
+                ->orderBy('shipping_currency')
+                ->get(),
+        ];
+
         if ($user->isAdmin()) {
             return view('dashboard.admin', [
                 'dashboard' => $dashboard,
@@ -61,6 +78,7 @@ class DashboardController extends Controller
                 'fleetTelemetry' => $fleetTelemetry,
                 'activeCustomsHolds' => $activeCustomsHolds,
                 'notifications' => $notifications,
+                'costSummary' => $costSummary,
                 'currencyService' => $currencyService,
                 'userCount' => User::count(),
                 'carrierCount' => Carrier::count(),
@@ -76,6 +94,7 @@ class DashboardController extends Controller
                 'fleetTelemetry' => $fleetTelemetry,
                 'activeCustomsHolds' => $activeCustomsHolds,
                 'notifications' => $notifications,
+                'costSummary' => $costSummary,
                 'currencyService' => $currencyService,
                 'pendingTransitionCount' => Shipment::whereIn('current_status', [
                     Shipment::STATUS_CREATED,
@@ -91,6 +110,7 @@ class DashboardController extends Controller
             'fleetTelemetry' => $fleetTelemetry,
             'activeCustomsHolds' => $activeCustomsHolds,
             'notifications' => $notifications,
+            'costSummary' => $costSummary,
             'currencyService' => $currencyService,
         ]);
     }

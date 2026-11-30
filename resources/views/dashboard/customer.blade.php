@@ -117,6 +117,52 @@
         </div>
     </div>
 </div>
+
+<!-- Customer Multi-Currency Cost Visibility -->
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div>
+            <h2 class="font-bold text-sm text-[#101B2D]">My Shipment Costs &amp; Multi-Currency Summary</h2>
+            <p class="text-xs text-slate-500">Cargo valuations and international shipping fees grouped by database currency</p>
+        </div>
+        <a href="{{ route('shipment-costs.index') }}" class="text-xs font-semibold text-[#13B8A6] hover:underline">View All Shipment Costs →</a>
+    </div>
+    <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">My Cargo Value per Currency</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                @forelse($costSummary['cargo_by_currency'] as $row)
+                    <div class="p-3 rounded-xl bg-[#F4F7FA] border border-slate-200 text-xs min-w-0 break-words">
+                        <div class="flex justify-between text-slate-500">
+                            <span class="font-bold text-[#101B2D]">{{ $row->currency }}</span>
+                            <span>{{ $row->shipment_count }} shipments</span>
+                        </div>
+                        <div class="font-bold text-sm text-[#101B2D] mt-1">{{ $currencyService->format((float) $row->total_amount, $row->currency) }}</div>
+                    </div>
+                @empty
+                    <p class="text-xs text-slate-500">No cargo valuation data.</p>
+                @endforelse
+            </div>
+        </div>
+
+        <div class="space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">My Shipping Cost per Currency</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                @forelse($costSummary['shipping_by_currency'] as $row)
+                    <div class="p-3 rounded-xl bg-[#F4F7FA] border border-slate-200 text-xs min-w-0 break-words">
+                        <div class="flex justify-between text-slate-500">
+                            <span class="font-bold text-[#13B8A6]">{{ $row->currency }}</span>
+                            <span>{{ $row->shipment_count }} shipments</span>
+                        </div>
+                        <div class="font-bold text-sm text-[#101B2D] mt-1">{{ $currencyService->format((float) $row->total_amount, $row->currency) }}</div>
+                    </div>
+                @empty
+                    <p class="text-xs text-slate-500">No shipping cost data.</p>
+                @endforelse
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')

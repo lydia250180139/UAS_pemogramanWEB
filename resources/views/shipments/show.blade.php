@@ -12,11 +12,11 @@
 @endphp
 
 <!-- Lifecycle Progress Header -->
-<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div>
-            <div class="flex items-center gap-3">
-                <span class="font-mono text-2xl font-extrabold text-[#101B2D]">{{ $shipment->shipment_number }}</span>
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 min-w-0">
+    <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+        <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+                <span class="font-mono text-xl sm:text-2xl font-extrabold text-[#101B2D] break-all">{{ $shipment->shipment_number }}</span>
                 @include('partials.status-badge', ['status' => $shipment->current_status])
                 @if($shipment->is_delayed)
                     <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#DC6262] text-white">
@@ -30,7 +30,7 @@
                     <span class="px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-[#16A34A]">On Schedule</span>
                 @endif
             </div>
-            <div class="text-xs text-slate-500 mt-1">
+            <div class="text-xs text-slate-500 mt-2 break-words">
                 Customer: <span class="font-semibold text-[#263449]">{{ $shipment->customer?->name }}</span>
                 ({{ $shipment->customer?->company_name ?: $shipment->customer?->country }})
                 · Operator: <span class="font-semibold text-[#263449]">{{ $shipment->operator?->name ?? 'Unassigned' }}</span>
@@ -38,7 +38,7 @@
         </div>
 
         @if($canOperate)
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <a href="{{ route('shipments.edit', $shipment) }}" class="px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-[#263449] hover:bg-slate-50">Edit Details</a>
                 @if(auth()->user()->isAdmin())
                     <form action="{{ route('shipments.destroy', $shipment) }}" method="POST" onsubmit="return confirm('Delete this shipment permanently?')">
@@ -52,13 +52,13 @@
     </div>
 
     <!-- Stepper -->
-    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+    <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         @foreach($statuses as $idx => $st)
             @php
                 $reached = $currentIdx !== false && $idx <= $currentIdx;
                 $isCurrent = $idx === $currentIdx;
             @endphp
-            <div class="p-3 rounded-xl border text-center {{ $isCurrent ? 'bg-[#101B2D] text-white border-[#101B2D]' : ($reached ? 'bg-teal-50 border-[#13B8A6]/40 text-[#101B2D]' : 'bg-slate-50 border-slate-200 text-slate-400') }}">
+            <div class="p-3 rounded-xl border text-center min-w-0 break-words {{ $isCurrent ? 'bg-[#101B2D] text-white border-[#101B2D]' : ($reached ? 'bg-teal-50 border-[#13B8A6]/40 text-[#101B2D]' : 'bg-slate-50 border-slate-200 text-slate-400') }}">
                 <div class="text-[10px] font-bold uppercase tracking-wider {{ $isCurrent ? 'text-[#13B8A6]' : '' }}">Step {{ $idx + 1 }}</div>
                 <div class="text-xs font-bold mt-0.5">{{ str_replace('_', ' ', $st) }}</div>
             </div>
@@ -67,40 +67,47 @@
 </div>
 
 <!-- Key Info Cards: Multi-Currency, ETA/Delay & Weather -->
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
     <!-- Multi-Currency Valuation -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Cargo &amp; Multi-Currency Valuation</div>
-        <div class="grid grid-cols-2 gap-3 text-sm">
-            <div class="p-3 rounded-xl bg-[#F4F7FA]">
-                <div class="text-xs text-slate-500">Cargo Value</div>
-                <div class="font-bold text-[#101B2D] mt-0.5">{{ $currencyService->format($shipment->cargo_value, $shipment->cargo_currency) }}</div>
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 min-w-0 flex flex-col justify-between">
+        <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Cargo &amp; Multi-Currency Valuation</div>
+                <a href="{{ route('shipment-costs.index') }}" class="text-[11px] font-semibold text-[#13B8A6] hover:underline">Cost Overview →</a>
             </div>
-            <div class="p-3 rounded-xl bg-[#F4F7FA]">
-                <div class="text-xs text-slate-500">Shipping Cost</div>
-                <div class="font-bold text-[#101B2D] mt-0.5">{{ $currencyService->format($shipment->shipping_cost, $shipment->shipping_currency) }}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div class="p-3 rounded-xl bg-[#F4F7FA] min-w-0 break-words">
+                    <div class="text-xs text-slate-500">Cargo Value</div>
+                    <div class="font-bold text-[#101B2D] mt-0.5 break-words">{{ $currencyService->format($shipment->cargo_value, $shipment->cargo_currency) }}</div>
+                </div>
+                <div class="p-3 rounded-xl bg-[#F4F7FA] min-w-0 break-words">
+                    <div class="text-xs text-slate-500">Shipping Cost</div>
+                    <div class="font-bold text-[#101B2D] mt-0.5 break-words">{{ $currencyService->format($shipment->shipping_cost, $shipment->shipping_currency) }}</div>
+                </div>
             </div>
         </div>
-        <div class="text-xs text-slate-600">
+        <div class="text-xs text-slate-600 pt-2 border-t border-slate-100 break-words">
             <span class="font-semibold">{{ $shipment->cargo_type }}</span> · {{ number_format($shipment->weight, 2) }} kg · {{ number_format($shipment->volume, 2) }} m&sup3;
-            <p class="text-slate-500 mt-1">{{ $shipment->cargo_description }}</p>
+            <p class="text-slate-500 mt-1 break-words">{{ $shipment->cargo_description }}</p>
         </div>
     </div>
 
     <!-- ETA & Group A 12-Hour Delay Rule -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-        <div class="flex items-center justify-between">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">ETA &amp; Group A Delay Analysis</div>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-[#101B2D]">Threshold: {{ $thresholdHours }}h</span>
-        </div>
-        <div class="space-y-2 text-xs">
-            <div class="flex justify-between"><span class="text-slate-500">Expected Departure (UTC):</span><span class="font-semibold">{{ $shipment->expected_departure?->format('d M Y H:i') }}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Expected Arrival (UTC):</span><span class="font-semibold">{{ $shipment->expected_arrival?->format('d M Y H:i') }}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Estimated Arrival / ETA:</span><span class="font-semibold">{{ $shipment->estimated_arrival?->format('d M Y H:i') ?? '-' }}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Actual Arrival (UTC):</span><span class="font-semibold">{{ $shipment->actual_arrival?->format('d M Y H:i') ?? 'Pending' }}</span></div>
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 min-w-0 flex flex-col justify-between">
+        <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">ETA &amp; Group A Delay Analysis</div>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-[#101B2D] shrink-0">Threshold: {{ $thresholdHours }}h</span>
+            </div>
+            <div class="space-y-2 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5"><span class="text-slate-500">Expected Departure (UTC):</span><span class="font-semibold text-[#101B2D]">{{ $shipment->expected_departure?->format('d M Y H:i') }}</span></div>
+                <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5"><span class="text-slate-500">Expected Arrival (UTC):</span><span class="font-semibold text-[#101B2D]">{{ $shipment->expected_arrival?->format('d M Y H:i') }}</span></div>
+                <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5"><span class="text-slate-500">Estimated Arrival / ETA:</span><span class="font-semibold text-[#101B2D]">{{ $shipment->estimated_arrival?->format('d M Y H:i') ?? '-' }}</span></div>
+                <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5"><span class="text-slate-500">Actual Arrival (UTC):</span><span class="font-semibold text-[#101B2D]">{{ $shipment->actual_arrival?->format('d M Y H:i') ?? 'Pending' }}</span></div>
+            </div>
         </div>
 
-        <div class="p-3 rounded-xl {{ $shipment->is_delayed ? 'bg-red-50 border border-red-200 text-red-800' : ($shipment->delay_hours > 0 ? 'bg-amber-50 border border-amber-200 text-amber-900' : 'bg-green-50 border border-green-200 text-green-800') }} text-xs">
+        <div class="p-3 rounded-xl {{ $shipment->is_delayed ? 'bg-red-50 border border-red-200 text-red-800' : ($shipment->delay_hours > 0 ? 'bg-amber-50 border border-amber-200 text-amber-900' : 'bg-green-50 border border-green-200 text-green-800') }} text-xs break-words">
             @if($shipment->is_delayed)
                 <div class="font-bold">Delay Breach Detected (+{{ $shipment->delay_hours }} hours · {{ $shipment->delay_severity }})</div>
                 <div class="mt-1">{{ $shipment->delay_reason ?: 'ETA/Actual arrival exceeded expected arrival by >= ' . $thresholdHours . ' hours.' }}</div>
@@ -117,165 +124,188 @@
     </div>
 
     <!-- External Weather API Widget -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-        <div class="flex items-center justify-between">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Destination Port Weather</div>
-            <span class="text-[11px] text-[#13B8A6] font-semibold">External API</span>
-        </div>
-        @if($weather && $weather['ok'])
-            <div class="flex items-center justify-between">
-                <div>
-                    <div class="text-lg font-bold text-[#101B2D]">{{ $weather['city'] }}</div>
-                    <div class="text-sm text-[#13B8A6] font-semibold">{{ $weather['condition'] }}</div>
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 min-w-0 flex flex-col justify-between md:col-span-2 xl:col-span-1">
+        <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Destination Port Weather</div>
+                <span class="text-[11px] text-[#13B8A6] font-semibold shrink-0">External API</span>
+            </div>
+            @if($weather && $weather['ok'])
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="text-lg font-bold text-[#101B2D] break-words">{{ $weather['city'] }}</div>
+                        <div class="text-sm text-[#13B8A6] font-semibold break-words">{{ $weather['condition'] }}</div>
+                    </div>
+                    <div class="text-3xl font-display font-extrabold text-[#101B2D] shrink-0">{{ $weather['temperature_c'] }}&deg;C</div>
                 </div>
-                <div class="text-3xl font-display font-extrabold text-[#101B2D]">{{ $weather['temperature_c'] }}&deg;C</div>
-            </div>
-            <div class="text-xs text-slate-500">
-                Wind: {{ $weather['wind_speed_kmh'] ?? '-' }} km/h · Source: {{ $weather['source'] }}
-            </div>
-        @else
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
-                <div class="font-semibold text-[#101B2D]">{{ $shipment->destinationLocation->city }}, {{ $shipment->destinationLocation->country }}</div>
-                <div class="mt-1">Weather observation temporarily unavailable ({{ $weather['error'] ?? 'offline' }}).</div>
-            </div>
-        @endif
-        <p class="text-[11px] text-slate-400 border-t border-slate-100 pt-2">
+                <div class="text-xs text-slate-500 break-words">
+                    Wind: {{ $weather['wind_speed_kmh'] ?? '-' }} km/h · Source: {{ $weather['source'] }}
+                </div>
+            @else
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 break-words">
+                    <div class="font-semibold text-[#101B2D]">{{ $shipment->destinationLocation->city }}, {{ $shipment->destinationLocation->country }}</div>
+                    <div class="mt-1">Weather observation temporarily unavailable ({{ $weather['error'] ?? 'offline' }}).</div>
+                </div>
+            @endif
+        </div>
+        <p class="text-[11px] text-slate-400 border-t border-slate-100 pt-2 break-words">
             Informational destination weather conditions only; delay detection uses deterministic ETA vs Expected Arrival rules.
         </p>
     </div>
 </div>
 
-<!-- Interactive Tracking Map + Timeline -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-<!-- Interactive Live GPS Tracking Map + Timeline -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-        <!-- Live GPS Telemetry Header HUD -->
-        <div class="bg-[#101B2D] text-white rounded-xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <span class="relative flex h-3 w-3">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#13B8A6] opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-3 w-3 {{ $shipment->isTerminal() ? 'bg-slate-400' : ($telemetry['has_customs_hold'] ? 'bg-[#DC6262]' : 'bg-[#13B8A6]') }}"></span>
-                    </span>
-                    <span class="text-xs font-bold uppercase tracking-wider text-[#13B8A6]">
-                        {{ $telemetry['signal_status'] }}
-                    </span>
-                    <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">
-                        {{ $telemetry['transport_mode'] === 'AIR' ? 'AIR FREIGHT AIS' : 'OCEAN SATELLITE AIS' }}
-                    </span>
-                </div>
-                <div class="text-[11px] text-slate-300 font-mono">
-                    Last Ping: {{ $telemetry['current_position']['last_ping_utc'] }}
-                </div>
+<!-- Interactive Live GPS Tracking Map -->
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4 min-w-0">
+    <!-- Live GPS Telemetry Header HUD -->
+    <div class="bg-[#101B2D] text-white rounded-xl p-4 sm:p-5 space-y-3 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <span class="relative flex h-3 w-3 shrink-0">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#13B8A6] opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 {{ $shipment->isTerminal() ? 'bg-slate-400' : ($telemetry['has_customs_hold'] ? 'bg-[#DC6262]' : 'bg-[#13B8A6]') }}"></span>
+                </span>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#13B8A6] break-words">
+                    {{ $telemetry['signal_status'] }}
+                </span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono shrink-0">
+                    {{ $telemetry['transport_mode'] === 'AIR' ? 'AIR FREIGHT AIS' : 'OCEAN SATELLITE AIS' }}
+                </span>
             </div>
-
-            <!-- Route Progress Bar -->
-            <div>
-                <div class="flex items-center justify-between text-xs mb-1">
-                    <span class="font-medium text-slate-300">
-                        Journey Progress: <strong class="text-white" id="telemetry-progress-text">{{ $telemetry['progress_percent'] }}%</strong>
-                    </span>
-                    <span class="text-[11px] text-[#13B8A6] font-mono">
-                        {{ number_format($telemetry['navigation']['traveled_km']) }} km / {{ number_format($telemetry['navigation']['total_distance_km']) }} km
-                    </span>
-                </div>
-                <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
-                    <div id="telemetry-progress-bar" class="h-2.5 rounded-full transition-all duration-500 {{ $telemetry['has_customs_hold'] ? 'bg-[#DC6262]' : 'bg-[#13B8A6]' }}" style="width: {{ $telemetry['progress_percent'] }}%"></div>
-                </div>
-                <div class="flex justify-between text-[10px] text-slate-400 mt-1">
-                    <span>{{ $shipment->originLocation->city }}</span>
-                    <span>Remaining: {{ number_format($telemetry['navigation']['remaining_km']) }} km ({{ number_format(round($telemetry['navigation']['remaining_km'] / 1.852)) }} NM)</span>
-                    <span>{{ $shipment->destinationLocation->city }}</span>
-                </div>
-            </div>
-
-            <!-- Live GPS Coordinates & Heading Grid -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 text-xs">
-                <div class="p-2 rounded-lg bg-slate-800/60">
-                    <div class="text-[10px] text-slate-400 uppercase">Live GPS Position</div>
-                    <div class="font-mono font-bold text-[#13B8A6] text-[11px] truncate" id="telemetry-coords">
-                        {{ $telemetry['current_position']['latitude'] }}, {{ $telemetry['current_position']['longitude'] }}
-                    </div>
-                </div>
-                <div class="p-2 rounded-lg bg-slate-800/60">
-                    <div class="text-[10px] text-slate-400 uppercase">Speed &amp; Heading</div>
-                    <div class="font-bold text-white text-[11px]" id="telemetry-nav">
-                        {{ $telemetry['navigation']['speed_knots'] }} kts · {{ $telemetry['navigation']['heading_degrees'] }}&deg; {{ $telemetry['navigation']['heading_compass'] }}
-                    </div>
-                </div>
-                <div class="col-span-2 sm:col-span-1 p-2 rounded-lg bg-slate-800/60">
-                    <div class="text-[10px] text-slate-400 uppercase">Current Sector</div>
-                    <div class="font-medium text-slate-200 text-[11px] truncate" id="telemetry-sector">
-                        {{ $telemetry['current_position']['location_name'] }}
-                    </div>
-                </div>
-            </div>
-
-            <!-- Interactive Map Control Buttons -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-                <div class="flex items-center gap-1.5">
-                    <button type="button" id="btn-center-cargo" class="px-2.5 py-1 rounded bg-[#13B8A6] hover:bg-teal-400 text-[#101B2D] font-bold text-[11px] flex items-center gap-1 transition">
-                        <span>🎯 Center on Cargo</span>
-                    </button>
-                    <button type="button" id="btn-fit-route" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] transition">
-                        Fit Route
-                    </button>
-                </div>
-                <button type="button" id="btn-simulate-live" class="px-2.5 py-1 rounded border border-[#13B8A6]/60 hover:bg-[#13B8A6]/20 text-[#13B8A6] font-semibold text-[11px] flex items-center gap-1 transition">
-                    <span id="sim-icon">▶</span> <span id="sim-label">Simulate Live GPS Ping</span>
-                </button>
+            <div class="text-[11px] text-slate-300 font-mono">
+                Last Ping: {{ $telemetry['current_position']['last_ping_utc'] }}
             </div>
         </div>
 
-        <!-- Leaflet Map Container -->
-        <div id="shipment-map" class="h-[26rem] rounded-xl border border-slate-200 z-10"></div>
+        <!-- Route Progress Bar -->
+        <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-1.5">
+                <span class="font-medium text-slate-300">
+                    Journey Progress: <strong class="text-white" id="telemetry-progress-text">{{ $telemetry['progress_percent'] }}%</strong>
+                </span>
+                <span class="text-[11px] text-[#13B8A6] font-mono">
+                    {{ number_format($telemetry['navigation']['traveled_km']) }} km / {{ number_format($telemetry['navigation']['total_distance_km']) }} km
+                </span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                <div id="telemetry-progress-bar" class="h-2.5 rounded-full transition-all duration-500 {{ $telemetry['has_customs_hold'] ? 'bg-[#DC6262]' : 'bg-[#13B8A6]' }}" style="width: {{ $telemetry['progress_percent'] }}%"></div>
+            </div>
+            <div class="flex flex-wrap justify-between gap-2 text-[10px] text-slate-400 mt-1.5">
+                <span>{{ $shipment->originLocation->city }}</span>
+                <span>Remaining: {{ number_format($telemetry['navigation']['remaining_km']) }} km ({{ number_format(round($telemetry['navigation']['remaining_km'] / 1.852)) }} NM)</span>
+                <span>{{ $shipment->destinationLocation->city }}</span>
+            </div>
+        </div>
 
-        <div class="grid grid-cols-2 gap-3 text-xs text-slate-600">
-            <div class="p-2.5 rounded-lg bg-[#F4F7FA]">
-                <span class="font-semibold text-[#101B2D]">Origin Port:</span> {{ $shipment->originLocation->name }} ({{ $shipment->originLocation->city }}, {{ $shipment->originLocation->country }})
+        <!-- Live GPS Coordinates & Heading Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-800/80 text-xs">
+            <div class="p-2.5 rounded-lg bg-slate-800/60 min-w-0">
+                <div class="text-[10px] text-slate-400 uppercase">Live GPS Position</div>
+                <div class="font-mono font-bold text-[#13B8A6] text-[11px] mt-0.5 break-words" id="telemetry-coords">
+                    {{ $telemetry['current_position']['latitude'] }}, {{ $telemetry['current_position']['longitude'] }}
+                </div>
             </div>
-            <div class="p-2.5 rounded-lg bg-[#F4F7FA]">
-                <span class="font-semibold text-[#101B2D]">Destination Port:</span> {{ $shipment->destinationLocation->name }} ({{ $shipment->destinationLocation->city }}, {{ $shipment->destinationLocation->country }})
+            <div class="p-2.5 rounded-lg bg-slate-800/60 min-w-0">
+                <div class="text-[10px] text-slate-400 uppercase">Speed &amp; Heading</div>
+                <div class="font-bold text-white text-[11px] mt-0.5 break-words" id="telemetry-nav">
+                    {{ $telemetry['navigation']['speed_knots'] }} kts · {{ $telemetry['navigation']['heading_degrees'] }}&deg; {{ $telemetry['navigation']['heading_compass'] }}
+                </div>
             </div>
+            <div class="p-2.5 rounded-lg bg-slate-800/60 min-w-0">
+                <div class="text-[10px] text-slate-400 uppercase">Current Sector</div>
+                <div class="font-medium text-slate-200 text-[11px] mt-0.5 break-words" id="telemetry-sector">
+                    {{ $telemetry['current_position']['location_name'] }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Map Control Buttons -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-center-cargo" class="px-3 py-1.5 rounded bg-[#13B8A6] hover:bg-teal-400 text-[#101B2D] font-bold text-[11px] flex items-center gap-1 transition">
+                    <span>🎯 Center on Cargo</span>
+                </button>
+                <button type="button" id="btn-fit-route" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] transition">
+                    Fit Route
+                </button>
+            </div>
+            <button type="button" id="btn-simulate-live" class="px-3 py-1.5 rounded border border-[#13B8A6]/60 hover:bg-[#13B8A6]/20 text-[#13B8A6] font-semibold text-[11px] flex items-center gap-1 transition">
+                <span id="sim-icon">▶</span> <span id="sim-label">Simulate Live GPS Ping</span>
+            </button>
         </div>
     </div>
 
-    <!-- Chronological Timeline -->
-    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-        <h2 class="font-bold text-base text-[#101B2D] mb-4">Chronological Tracking Timeline</h2>
-        <div class="space-y-4 border-l-2 border-slate-200 pl-4 max-h-[28rem] overflow-y-auto pr-2">
-            @foreach($shipment->trackingEvents as $event)
-                <div class="relative pb-2">
-                    <span class="absolute -left-[21px] top-1 w-3 h-3 rounded-full {{ $event->is_exception ? 'bg-[#DC6262]' : 'bg-[#13B8A6]' }} ring-4 ring-white"></span>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold {{ $event->is_exception ? 'text-[#DC6262]' : 'text-[#101B2D]' }}">
-                            {{ str_replace('_', ' ', $event->event_type) }}
-                        </span>
-                        <span class="text-[11px] text-slate-500">{{ $event->event_time->format('d M Y H:i') }} UTC</span>
-                    </div>
-                    <div class="text-xs font-medium text-[#13B8A6] mt-0.5">{{ $event->location_name }}</div>
-                    <p class="text-xs text-slate-600 mt-1">{{ $event->description }}</p>
-                    <div class="text-[11px] text-slate-400 mt-0.5">
-                        Recorded by: {{ $event->creator?->name ?? 'System' }}
-                        @if($event->latitude && $event->longitude)
-                            · ({{ $event->latitude }}, {{ $event->longitude }})
-                        @endif
-                    </div>
-                </div>
-            @endforeach
+    <!-- Leaflet Map Container -->
+    <div id="shipment-map" class="h-[22rem] sm:h-[26rem] w-full rounded-xl border border-slate-200 z-10"></div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600">
+        <div class="p-3 rounded-lg bg-[#F4F7FA] min-w-0 break-words">
+            <span class="font-semibold text-[#101B2D]">Origin Port:</span> {{ $shipment->originLocation->name }} ({{ $shipment->originLocation->city }}, {{ $shipment->originLocation->country }})
+        </div>
+        <div class="p-3 rounded-lg bg-[#F4F7FA] min-w-0 break-words">
+            <span class="font-semibold text-[#101B2D]">Destination Port:</span> {{ $shipment->destinationLocation->name }} ({{ $shipment->destinationLocation->city }}, {{ $shipment->destinationLocation->country }})
         </div>
     </div>
 </div>
 
+<!-- Chronological Tracking Timeline (Horizontal on Desktop, Vertical on Mobile) -->
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+        <div>
+            <h2 class="font-bold text-base text-[#101B2D]">Chronological Tracking Timeline</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Milestone progression from origin dispatch to European port arrival</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-[#F4F7FA] border border-slate-200 text-xs font-semibold text-[#101B2D]">
+            {{ $shipment->trackingEvents->count() }} {{ Str::plural('Event', $shipment->trackingEvents->count()) }}
+        </span>
+    </div>
+
+    @if($shipment->trackingEvents->isEmpty())
+        <p class="text-xs text-slate-500 py-4 text-center bg-[#F4F7FA] rounded-xl">No tracking events recorded yet.</p>
+    @else
+        <!-- Responsive Timeline: Vertical left-rail on mobile (< md), Horizontal grid on tablet/desktop (md+) -->
+        <div class="space-y-4 border-l-2 border-slate-200 pl-4 md:border-l-0 md:pl-0 md:space-y-0 md:grid md:grid-cols-2 xl:grid-cols-4 md:gap-4">
+            @foreach($shipment->trackingEvents as $event)
+                <div class="relative md:flex md:flex-col min-w-0">
+                    <!-- Mobile Vertical Dot -->
+                    <span class="md:hidden absolute -left-[23px] top-4 w-3 h-3 rounded-full {{ $event->is_exception ? 'bg-[#DC6262]' : 'bg-[#13B8A6]' }} ring-4 ring-white"></span>
+
+                    <!-- Desktop Horizontal Connector Rail -->
+                    <div class="hidden md:flex items-center mb-3">
+                        <span class="w-3.5 h-3.5 rounded-full shrink-0 {{ $event->is_exception ? 'bg-[#DC6262]' : 'bg-[#13B8A6]' }} ring-4 ring-teal-50"></span>
+                        <div class="h-0.5 flex-1 ml-2 {{ $loop->last ? 'bg-transparent' : 'bg-slate-200' }}"></div>
+                    </div>
+
+                    <!-- Event Card -->
+                    <div class="flex-1 p-4 rounded-xl border {{ $event->is_exception ? 'bg-red-50/50 border-red-200' : 'bg-[#F4F7FA]/80 border-slate-200' }} space-y-2 min-w-0 break-words">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold {{ $event->is_exception ? 'text-[#DC6262]' : 'text-[#101B2D]' }} break-words">
+                                {{ str_replace('_', ' ', $event->event_type) }}
+                            </span>
+                            <span class="text-[11px] font-mono text-slate-500 shrink-0">{{ $event->event_time->format('d M Y H:i') }} UTC</span>
+                        </div>
+                        <div class="text-xs font-semibold text-[#13B8A6] break-words">{{ $event->location_name }}</div>
+                        <p class="text-xs text-slate-600 leading-relaxed break-words">{{ $event->description }}</p>
+                        <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-200/70 break-words">
+                            Recorded by: {{ $event->creator?->name ?? 'System' }}
+                            @if($event->latitude && $event->longitude)
+                                · ({{ $event->latitude }}, {{ $event->longitude }})
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+</div>
+
 <!-- Operator / Admin Action Panels -->
 @if($canOperate)
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
     <!-- 1. Strict Lifecycle Status Transition -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 min-w-0">
         <h3 class="font-bold text-sm text-[#101B2D] mb-3">Advance Shipment Lifecycle</h3>
         @if($shipment->isTerminal())
-            <div class="p-3 rounded-xl bg-green-50 border border-green-200 text-xs text-green-800">
+            <div class="p-3 rounded-xl bg-green-50 border border-green-200 text-xs text-green-800 break-words">
                 Shipment is <strong>DELIVERED</strong> (terminal status). No further status transitions are permitted.
             </div>
         @else
@@ -307,11 +337,11 @@
     </div>
 
     <!-- 2. Append Tracking Checkpoint -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 min-w-0">
         <h3 class="font-bold text-sm text-[#101B2D] mb-3">Add Tracking Checkpoint</h3>
         <form action="{{ route('shipments.tracking.store', $shipment) }}" method="POST" class="space-y-3 text-sm">
             @csrf
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                     <label class="block text-xs font-medium text-slate-600 mb-1">Event Type</label>
                     <input type="text" name="event_type" value="IN_TRANSIT" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
@@ -325,9 +355,9 @@
                 <label class="block text-xs font-medium text-slate-600 mb-1">Checkpoint Location *</label>
                 <input type="text" name="location_name" required placeholder="e.g. Port of Rotterdam, Netherlands" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
             </div>
-            <div class="grid grid-cols-2 gap-2">
-                <input type="number" step="0.000001" name="latitude" placeholder="Latitude (e.g. 51.9244)" class="px-3 py-2 rounded-lg border border-slate-300 text-sm">
-                <input type="number" step="0.000001" name="longitude" placeholder="Longitude (e.g. 4.4777)" class="px-3 py-2 rounded-lg border border-slate-300 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input type="number" step="0.000001" name="latitude" placeholder="Latitude (e.g. 51.9244)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                <input type="number" step="0.000001" name="longitude" placeholder="Longitude (e.g. 4.4777)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
             </div>
             <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Updated ETA (Optional, triggers 12h check)</label>
@@ -341,11 +371,11 @@
     </div>
 
     <!-- 3. Report CUSTOMS_HOLD / Exception -->
-    <div class="bg-white rounded-2xl border border-red-200 shadow-sm p-5">
+    <div class="bg-white rounded-2xl border border-red-200 shadow-sm p-5 min-w-0 md:col-span-2 xl:col-span-1">
         <h3 class="font-bold text-sm text-[#DC6262] mb-3">Report Customs Hold / Exception</h3>
         <form action="{{ route('shipments.exceptions.store', $shipment) }}" method="POST" class="space-y-3 text-sm">
             @csrf
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                     <label class="block text-xs font-medium text-slate-600 mb-1">Exception Type</label>
                     <select name="exception_type" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
@@ -381,22 +411,22 @@
 @endif
 
 <!-- Exceptions & Cargo Items Tables -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 min-w-0">
         <h3 class="font-bold text-sm text-[#101B2D] mb-3">Exceptions &amp; Customs Holds ({{ $shipment->exceptions->count() }})</h3>
         @forelse($shipment->exceptions as $ex)
-            <div class="p-4 rounded-xl border {{ $ex->status === 'RESOLVED' ? 'bg-slate-50 border-slate-200' : 'bg-red-50/50 border-red-200' }} mb-3 text-xs space-y-2">
+            <div class="p-4 rounded-xl border {{ $ex->status === 'RESOLVED' ? 'bg-slate-50 border-slate-200' : 'bg-red-50/50 border-red-200' }} mb-3 text-xs space-y-2 min-w-0 break-words">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="font-bold text-[#101B2D]">{{ $ex->exception_type }}</span>
-                    <div class="flex gap-1.5">
+                    <div class="flex flex-wrap gap-1.5">
                         @include('partials.status-badge', ['status' => $ex->severity])
                         @include('partials.status-badge', ['status' => $ex->status])
                     </div>
                 </div>
-                <div class="text-slate-600">{{ $ex->location_name }} · Detected: {{ $ex->detected_at->format('d M Y H:i') }} UTC</div>
-                <p class="text-[#263449]">{{ $ex->reason }}</p>
+                <div class="text-slate-600 break-words">{{ $ex->location_name }} · Detected: {{ $ex->detected_at->format('d M Y H:i') }} UTC</div>
+                <p class="text-[#263449] break-words">{{ $ex->reason }}</p>
                 @if($ex->resolved_at)
-                    <div class="text-[#16A34A] font-medium">Resolved {{ $ex->resolved_at->format('d M Y H:i') }} UTC — {{ $ex->resolution_notes }}</div>
+                    <div class="text-[#16A34A] font-medium break-words">Resolved {{ $ex->resolved_at->format('d M Y H:i') }} UTC — {{ $ex->resolution_notes }}</div>
                 @endif
                 @if($canOperate && $ex->status !== 'RESOLVED')
                     <form action="{{ route('exceptions.update', $ex) }}" method="POST" class="pt-2 border-t border-red-200/70 flex flex-wrap gap-2">
@@ -406,7 +436,7 @@
                             <option value="INVESTIGATING" @selected($ex->status === 'INVESTIGATING')>INVESTIGATING</option>
                             <option value="RESOLVED">RESOLVED</option>
                         </select>
-                        <input type="text" name="resolution_notes" placeholder="Resolution notes..." class="flex-1 px-2 py-1 rounded border border-slate-300 bg-white">
+                        <input type="text" name="resolution_notes" placeholder="Resolution notes..." class="flex-1 min-w-[140px] px-2 py-1 rounded border border-slate-300 bg-white">
                         <button type="submit" class="px-3 py-1 rounded bg-[#101B2D] text-white font-semibold">Update</button>
                     </form>
                 @endif
@@ -416,7 +446,7 @@
         @endforelse
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 min-w-0">
         <h3 class="font-bold text-sm text-[#101B2D] mb-3">Cargo Line Items ({{ $shipment->items->count() }})</h3>
         <div class="overflow-x-auto">
             <table class="w-full text-xs text-left">
@@ -431,10 +461,10 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse($shipment->items as $item)
                         <tr>
-                            <td class="px-3 py-2.5 font-medium text-[#101B2D]">{{ $item->item_name }}</td>
+                            <td class="px-3 py-2.5 font-medium text-[#101B2D] break-words">{{ $item->item_name }}</td>
                             <td class="px-3 py-2.5 font-mono text-slate-500">{{ $item->sku ?? '-' }} / {{ $item->hs_code ?? '-' }}</td>
                             <td class="px-3 py-2.5">{{ $item->quantity }}</td>
-                            <td class="px-3 py-2.5 font-semibold">{{ $currencyService->format($item->declared_value, $item->currency_code) }}</td>
+                            <td class="px-3 py-2.5 font-semibold whitespace-nowrap">{{ $currencyService->format($item->declared_value, $item->currency_code) }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="4" class="px-3 py-4 text-center text-slate-500">No itemized cargo manifest lines attached.</td></tr>
