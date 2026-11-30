@@ -191,6 +191,17 @@ NEXTRACK includes production deployment assets in [`deploy/`](deploy) and [`.env
    ```
    *(For fresh demo hosting, seed once with `php artisan db:seed --force`.)*
 
+### Deploy to Render with an external MySQL database
+
+Render's managed relational database is PostgreSQL, so this MySQL-configured application needs a separate MySQL provider. The repository includes [`render.yaml`](render.yaml) for a free Render web service in Singapore; the blueprint does not create a database or contain database credentials.
+
+1. Provision an empty MySQL database with a provider that can securely accept connections from Render. Use the provider's Render-compatible outbound-IP allowlist and TLS options; do not expose MySQL to unrestricted public access.
+2. In Render, create a Blueprint from this repository and review the service plan before applying it. The web service builds the PHP app and Vite assets from the Dockerfile. Its startup command runs pending migrations; it does not run seeders.
+3. Set the Blueprint's `APP_KEY`, `APP_URL`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` values in Render's environment settings. Generate an application key locally with `php artisan key:generate --show`; use the HTTPS URL Render assigns to the service for `APP_URL`. Never commit these values or share them in chat.
+4. After the first deploy, verify the Render `/up` health check and test the login page. Do not run demo seeders on a public deployment: demo credentials are documented in this public repository.
+
+The free web service can sleep when idle and has an ephemeral filesystem. Do not store user uploads on the container; use durable object storage before enabling uploads in production. Review the current [Render free-instance limits](https://render.com/docs/free) before relying on this setup.
+
 ---
 
 ## Known Limitations & Future Work
