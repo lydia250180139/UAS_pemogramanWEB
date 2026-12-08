@@ -1,0 +1,102 @@
+MANUAL INSTALASI DAN KONFIGURASI PROYEK NEXTRACK
+Platform Pelacakan Pengiriman Internasional (Laravel 12 + MySQL)
+
+1. Informasi Singkat Proyek
+Nama Aplikasi : NEXTRACK (Global Shipment Visibility & Tracking Platform)
+Teknologi     : PHP ^8.2, Laravel 12, MySQL / MariaDB, Tailwind CSS, Leaflet.js, Chart.js
+Skenario      : Group A (Southeast Asia -> Europe, Delay Threshold 12 Jam, CUSTOMS_HOLD)
+
+2. Kebutuhan Perangkat Lunak (Prerequisites)
+Sebelum menjalankan kode program di komputer lokal, pastikan aplikasi berikut sudah terpasang:
+- PHP versi 8.2 atau lebih baru (dengan ekstensi pdo_mysql, mbstring, openssl, curl, xml, zip aktif)
+- Composer (manajer paket PHP)
+- MySQL atau MariaDB (bisa menggunakan XAMPP)
+- Git (untuk clone repository, opsional jika file sudah berbentuk ZIP)
+- Node.js dan NPM (opsional, hanya diperlukan jika ingin mengubah atau build ulang aset CSS/JS karena hasil build di folder public/build sudah tersedia)
+- Visual Studio Code (VS Code) sebagai kode editor dan terminal proyek
+- Browser modern (Chrome, Edge, atau Firefox)
+
+3. Langkah Instalasi di Komputer Lokal (XAMPP / VS Code)
+
+Langkah 1: Siapkan dan Buka Folder Proyek di VS Code
+Jika menggunakan Git, clone repository terlebih dahulu:
+  git clone <url-repository-anda> nextrack
+
+Jika menggunakan file ZIP atau folder proyek yang sudah ada di XAMPP (misalnya C:\xampp\htdocs\UAS_pemogramanWEB), ekstrak terlebih dahulu lalu ikuti cara membuka di VS Code:
+1. Buka aplikasi Visual Studio Code.
+2. Klik menu File lalu pilih Open Folder, kemudian pilih folder proyek NEXTRACK.
+3. Buka terminal bawaan VS Code melalui menu Terminal lalu pilih New Terminal (atau tekan Ctrl + `). Pastikan posisi direktori terminal sudah berada di dalam folder proyek sebelum menjalankan perintah berikutnya.
+
+Langkah 2: Install Dependensi PHP
+Jalankan perintah berikut untuk mengunduh vendor Laravel dan Laravel Sanctum:
+  composer install
+
+Langkah 3: Buat File Konfigurasi .env dan App Key
+Salin template konfigurasi lalu generate kunci enkripsi aplikasi Laravel:
+  copy .env.example .env    (untuk Windows CMD)
+  cp .env.example .env      (untuk Git Bash / PowerShell / Linux)
+  php artisan key:generate
+
+Langkah 4: Konfigurasi Database MySQL
+Aktifkan service Apache dan MySQL pada XAMPP Control Panel, lalu buat database kosong bernama nextrack_db melalui phpMyAdmin atau perintah terminal MySQL:
+  mysql -u root -e "CREATE DATABASE IF NOT EXISTS nextrack_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
+Buka file .env menggunakan teks editor dan pastikan pengaturan database sudah sesuai dengan MySQL lokal Anda:
+  DB_CONNECTION=mysql
+  DB_HOST=127.0.0.1
+  DB_PORT=3306
+  DB_DATABASE=nextrack_db
+  DB_USERNAME=root
+  DB_PASSWORD=
+
+Catatan: Bagian NEXTRACK Group A dan External API (Nominatim, Open-Meteo, Frankfurter) pada .env sudah memiliki URL default yang dapat langsung dipakai tanpa API key tambahan. Jika ingin memakai OpenWeatherMap, isi OPENWEATHER_API_KEY dengan key milik Anda sendiri.
+
+Langkah 5: Migrasi Tabel dan Seeding Data Awal
+Jalankan perintah berikut untuk membuat 10 tabel database beserta data akun demo, carrier, lokasi pelabuhan, dan contoh pengiriman:
+  php artisan migrate --seed
+
+Jika ingin mengisi hanya 3 akun demo tanpa data pengiriman contoh, jalankan:
+  php artisan migrate
+  php artisan db:seed --class=DemoUserSeeder
+
+Langkah 6: Build Aset Frontend (Opsional)
+Folder public/build sudah disertakan dalam proyek. Namun jika Anda mengubah file di folder resources/css atau resources/js, jalankan:
+  npm install
+  npm run build
+
+Langkah 7: Jalankan Aplikasi
+Nyalakan server pengembangan Laravel dari folder proyek:
+  php artisan serve
+
+Buka browser lalu akses alamat berikut:
+  http://127.0.0.1:8000
+
+(Alternatif cepat menggunakan script Composer yang sudah tersedia di composer.json: jalankan "composer run setup" untuk langkah install hingga build, lalu "php artisan serve".)
+
+4. Akun Demo untuk Login dan Pengujian
+Setelah proses migrate --seed selesai, Anda dapat masuk ke halaman /login menggunakan akun berikut:
+- Administrator : admin@nextrack.test / NexTrack#Admin2026!
+- Operator      : operator@nextrack.test / NexTrack#Operator2026!
+- Customer      : customer@nextrack.test / NexTrack#Customer2026!
+
+Untuk mencoba fitur pelacakan publik di halaman awal tanpa login, masukkan nomor resi contoh seperti NXT-202611-0001, NXT-202611-0002, atau NXT-202611-0003.
+
+5. Cara Menjalankan Pengujian Otomatis dan Uji API
+- Pengujian PHPUnit (otomatis, berjalan pada SQLite in-memory):
+  php artisan test
+- Pengujian REST API manual:
+  Impor file docs/NEXTRACK_GroupA.postman_collection.json ke aplikasi Postman, login lewat endpoint POST /api/login untuk mendapatkan Bearer token Sanctum, lalu coba endpoint pengiriman dan tracking lainnya.
+
+6. Ringkasan Instalasi di Shared Hosting InfinityFree (Tanpa SSH/Composer)
+Jika ingin mengunggah aplikasi ke InfinityFree menggunakan paket siap pakai pada folder nextrack_infinityfree/:
+1. Login ke InfinityFree Control Panel (vPanel), buka menu Alter PHP Config, dan pastikan versi PHP disetel ke PHP 8.2 atau 8.3.
+2. Buka menu MySQL Databases lalu masuk ke phpMyAdmin pada database hosting Anda, kemudian import file nextrack_infinityfree/nextrack_db_infinityfree.sql.
+3. Edit file nextrack_infinityfree/htdocs/core/.env dan sesuaikan nilai APP_URL (isi dengan domain hosting Anda) serta DB_HOST, DB_DATABASE, DB_USERNAME, dan DB_PASSWORD sesuai data MySQL InfinityFree. Pastikan APP_ENV=production dan APP_DEBUG=false.
+4. Gunakan aplikasi FTP seperti FileZilla untuk mengunggah seluruh isi folder nextrack_infinityfree/htdocs/ (termasuk file .htaccess dan folder core/) ke dalam folder /htdocs/ di server hosting.
+5. Uji akses domain di browser dan pastikan URL sensitif seperti /core/.env menolak akses dengan kode 403 Forbidden.
+
+7. Pemecahan Masalah Umum (Troubleshooting)
+- Error koneksi database (SQLSTATE[HY000] [2002]): Pastikan service MySQL di XAMPP sudah menyala dan nama database nextrack_db sudah dibuat.
+- Perubahan .env tidak langsung terbaca: Jalankan perintah "php artisan config:clear" lalu restart server.
+- Error "Class ZipArchive not found" atau gagal composer install: Aktifkan extension=zip dan extension=pdo_mysql pada file php.ini di folder PHP/XAMPP Anda.
+- Halaman /login atau /dashboard error 404 saat diakses di Apache/hosting: Pastikan file .htaccess di folder public (atau /htdocs/ di hosting) ikut tersalin dan modul mod_rewrite Apache aktif.
